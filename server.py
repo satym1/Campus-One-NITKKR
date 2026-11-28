@@ -14,6 +14,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = Path(os.environ.get("DB_PATH", str(BASE_DIR / "campus_one.db")))
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "8080"))
 SESSION_TTL_SECONDS = 60 * 60 * 24 * 7  # 7 days
@@ -64,7 +65,43 @@ COLLEGE_INFO = {
 }
 
 
+class PgConnWrapper:
+    def __init__(self, dsn: str):
+        import psycopg
+        from psycopg.rows import dict_row
+
+        self._conn = psycopg.connect(dsn, row_factory=dict_row)
+
+    def _q(self, sql: str) -> str:
+        return sql.replace("?", "%s")
+
+    def execute(self, sql: str, params=()):
+        return self._conn.execute(self._q(sql), params)
+
+    def executemany(self, sql: str, seq_of_params):
+        with self._conn.cursor() as cur:
+            cur.executemany(self._q(sql), seq_of_params)
+
+    def executescript(self, script: str):
+        for stmt in script.split(";"):
+            stmt = stmt.strip()
+            if stmt:
+                self._conn.execute(stmt)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type is None:
+            self._conn.commit()
+        else:
+            self._conn.rollback()
+        self._conn.close()
+
+
 def get_conn():
+    if DATABASE_URL:
+        return PgConnWrapper(DATABASE_URL)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
