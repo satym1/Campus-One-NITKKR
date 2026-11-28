@@ -282,7 +282,7 @@ def init_db():
             )
 
         # Seed demo content if notices table is empty
-        count = conn.execute("SELECT COUNT(*) FROM notices").fetchone()[0]
+        count = conn.execute("SELECT COUNT(*) AS cnt FROM notices").fetchone()["cnt"]
         if count == 0:
             seed_demo_content(conn)
 
