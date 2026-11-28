@@ -226,17 +226,20 @@ def init_db():
             """
         )
 
-        for col_sql in (
-            "ALTER TABLE marketplace ADD COLUMN image_data TEXT",
-            "ALTER TABLE notices ADD COLUMN attachment_name TEXT",
-            "ALTER TABLE notices ADD COLUMN attachment_data TEXT",
-            "ALTER TABLE users ADD COLUMN profile_json TEXT",
-            "ALTER TABLE users ADD COLUMN academics_json TEXT",
+        for table, col_def in (
+            ("marketplace", "image_data TEXT"),
+            ("notices", "attachment_name TEXT"),
+            ("notices", "attachment_data TEXT"),
+            ("users", "profile_json TEXT"),
+            ("users", "academics_json TEXT"),
         ):
-            try:
-                conn.execute(col_sql)
-            except Exception:
-                pass
+            if DATABASE_URL:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {col_def}")
+            else:
+                try:
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN {col_def}")
+                except sqlite3.OperationalError:
+                    pass
 
         # Ensure default admin exists
         admin = conn.execute("SELECT id FROM users WHERE email = ?", ("admin@nitkkr.ac.in",)).fetchone()
