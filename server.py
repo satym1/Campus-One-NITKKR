@@ -259,16 +259,14 @@ def init_db():
             """
         )
 
-        for table, col_def in (
-            ("marketplace", "image_data TEXT"),
-            ("notices", "attachment_name TEXT"),
-            ("notices", "attachment_data TEXT"),
-            ("users", "profile_json TEXT"),
-            ("users", "academics_json TEXT"),
-        ):
-            if DATABASE_URL:
-                conn.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {col_def}")
-            else:
+        if not DATABASE_URL:
+            for table, col_def in (
+                ("marketplace", "image_data TEXT"),
+                ("notices", "attachment_name TEXT"),
+                ("notices", "attachment_data TEXT"),
+                ("users", "profile_json TEXT"),
+                ("users", "academics_json TEXT"),
+            ):
                 try:
                     conn.execute(f"ALTER TABLE {table} ADD COLUMN {col_def}")
                 except sqlite3.OperationalError:
