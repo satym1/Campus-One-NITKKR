@@ -235,7 +235,7 @@ def init_db():
         ):
             try:
                 conn.execute(col_sql)
-            except sqlite3.OperationalError:
+            except Exception:
                 pass
 
         # Ensure default admin exists
