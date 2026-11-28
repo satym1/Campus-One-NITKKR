@@ -1,0 +1,4 @@
+campus_one.db
+__pycache__/
+*.pyc
+.DS_Store
