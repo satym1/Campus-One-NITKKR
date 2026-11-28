@@ -75,6 +75,124 @@ function setHero(eyebrow, title, desc, actionsHtml = "") {
   document.getElementById("hero-actions").innerHTML = actionsHtml;
 }
 
+let eventSource = null;
+let notifications = [];
+let unreadNotifs = 0;
+
+function updateNotifUI() {
+  const btn = document.getElementById("btn-notifications");
+  const badge = document.getElementById("notif-badge");
+  if (!btn || !badge) return;
+  btn.hidden = !currentUser;
+  if (unreadNotifs > 0) {
+    badge.hidden = false;
+    badge.textContent = unreadNotifs > 9 ? "9+" : String(unreadNotifs);
+  } else {
+    badge.hidden = true;
+  }
+}
+
+function disconnectNotifications() {
+  if (eventSource) {
+    eventSource.close();
+    eventSource = null;
+  }
+  notifications = [];
+  unreadNotifs = 0;
+  updateNotifUI();
+}
+
+function connectNotifications() {
+  if (!currentUser) return disconnectNotifications();
+  if (eventSource) eventSource.close();
+  const token = localStorage.getItem(TOKEN_KEY) || "";
+  const url = `${API_BASE}/api/events${token ? `?token=${encodeURIComponent(token)}` : ""}`;
+  eventSource = new EventSource(url, { withCredentials: true });
+  eventSource.onmessage = (e) => {
+    try {
+      const ev = JSON.parse(e.data);
+      if (ev.type === "profile" && ev.userId !== currentUser?.id) return;
+      const labelMap = {
+        notice: "📢 New Notice",
+        marketplace: "🛍️ Marketplace",
+        community: "💬 Community",
+        comment: "💬 New Comment",
+        profile: "🎓 Profile Updated"
+      };
+      const label = labelMap[ev.type] || "🔔 Update";
+      notifications.unshift({ ...ev, label });
+      if (notifications.length > 25) notifications.pop();
+      unreadNotifs++;
+      updateNotifUI();
+      showToast(`${label}: ${ev.title}`);
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(`Campus One · ${label}`, { body: ev.title });
+      }
+
+      if (ev.tab && activeTab === ev.tab) {
+        render();
+      }
+    } catch {}
+  };
+}
+
+function openNotificationsModal() {
+  unreadNotifs = 0;
+  updateNotifUI();
+  const canDesktop = "Notification" in window && Notification.permission !== "granted";
+  openModal(
+    "Live Campus Notifications",
+    `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;">
+        <span style="font-size:0.8rem;color:var(--text-subtle);">Real-time stream connected</span>
+        <div style="display:flex;gap:0.5rem;">
+          ${canDesktop ? `<button class="btn btn-outline btn-sm" id="btn-enable-desktop-notif">Enable Desktop Alerts</button>` : ""}
+          ${notifications.length ? `<button class="btn btn-ghost btn-sm" id="btn-clear-notifs">Clear All</button>` : ""}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.6rem;">
+        ${
+          notifications.length === 0
+            ? `<div class="empty-state" style="padding:2rem 1rem;">No new notifications yet. Live updates for notices, community posts, and profile changes will appear here instantly.</div>`
+            : notifications
+                .map(
+                  (n, idx) => `
+                    <div class="card card-interactive" style="padding:0.85rem 1rem;" data-notif-idx="${idx}">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.2rem;">
+                        <span class="badge badge-accent">${escapeHtml(n.label)}</span>
+                        <span style="font-size:0.74rem;color:var(--text-subtle);">${escapeHtml(n.time || "")}</span>
+                      </div>
+                      <div style="font-size:0.88rem;font-weight:600;color:#fff;">${escapeHtml(n.title)}</div>
+                    </div>
+                  `
+                )
+                .join("")
+        }
+      </div>
+    `
+  );
+
+  document.getElementById("btn-enable-desktop-notif")?.addEventListener("click", async () => {
+    const perm = await Notification.requestPermission();
+    showToast(perm === "granted" ? "Desktop notifications enabled!" : "Desktop notifications blocked.");
+    openNotificationsModal();
+  });
+
+  document.getElementById("btn-clear-notifs")?.addEventListener("click", () => {
+    notifications = [];
+    openNotificationsModal();
+  });
+
+  document.querySelectorAll("[data-notif-idx]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const n = notifications[Number(el.dataset.notifIdx)];
+      closeModal();
+      if (n?.tab) switchTab(n.tab);
+    });
+  });
+}
+
 function syncRoleUI() {
   const navProfile = document.getElementById("nav-profile");
   const navAdmin = document.getElementById("nav-admin");
@@ -98,6 +216,9 @@ function syncRoleUI() {
 
 function renderAuthSlot() {
   syncRoleUI();
+  updateNotifUI();
+  if (currentUser && !eventSource) connectNotifications();
+  if (!currentUser && eventSource) disconnectNotifications();
   const slot = document.getElementById("auth-slot");
   if (!slot) return;
   if (!currentUser) {
@@ -1919,6 +2040,7 @@ document.querySelectorAll(".nav-tab").forEach((btn) => {
 });
 
 document.getElementById("brand-home")?.addEventListener("click", () => switchTab("notices"));
+document.getElementById("btn-notifications")?.addEventListener("click", openNotificationsModal);
 document.getElementById("modal-close")?.addEventListener("click", closeModal);
 document.getElementById("modal-backdrop")?.addEventListener("click", (e) => {
   if (e.target.id === "modal-backdrop") closeModal();

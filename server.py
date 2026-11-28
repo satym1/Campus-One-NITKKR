@@ -4,8 +4,10 @@ import http.cookies
 import http.server
 import json
 import os
+import queue
 import secrets
 import sqlite3
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -19,6 +21,23 @@ HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "8080"))
 SESSION_TTL_SECONDS = 60 * 60 * 24 * 7  # 7 days
 DEFAULT_GOOGLE_CLIENT_ID = "508966260266-g9n5u8glhntnjmkcinnl6mk6htmbr06c.apps.googleusercontent.com"
+
+SUBSCRIBERS: list[queue.Queue] = []
+SUBSCRIBERS_LOCK = threading.Lock()
+
+
+def broadcast_event(event_type: str, payload: dict):
+    msg = json.dumps({"type": event_type, "time": time.strftime("%I:%M %p"), **payload})
+    with SUBSCRIBERS_LOCK:
+        dead = []
+        for q in SUBSCRIBERS:
+            try:
+                q.put_nowait(msg)
+            except Exception:
+                dead.append(q)
+        for q in dead:
+            if q in SUBSCRIBERS:
+                SUBSCRIBERS.remove(q)
 
 COLLEGE_INFO = {
     "stats": [
@@ -784,6 +803,11 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
         if auth.startswith("Bearer "):
             token = auth[7:].strip()
         if not token:
+            parsed = urllib.parse.urlparse(self.path)
+            qs = urllib.parse.parse_qs(parsed.query)
+            if "token" in qs and qs["token"]:
+                token = qs["token"][0].strip()
+        if not token:
             cookie_header = self.headers.get("Cookie", "")
             for part in cookie_header.split(";"):
                 if "=" in part:
@@ -820,6 +844,37 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
 
             if path == "/api/auth/me":
                 return self.send_json(200, {"user": user})
+
+            if path == "/api/events":
+                if not user:
+                    return self.send_json(401, {"error": "Sign in to subscribe to live notifications."})
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Connection", "keep-alive")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                q: queue.Queue = queue.Queue()
+                with SUBSCRIBERS_LOCK:
+                    SUBSCRIBERS.append(q)
+                try:
+                    self.wfile.write(b": connected\n\n")
+                    self.wfile.flush()
+                    while True:
+                        try:
+                            msg = q.get(timeout=20)
+                            self.wfile.write(f"data: {msg}\n\n".encode("utf-8"))
+                            self.wfile.flush()
+                        except queue.Empty:
+                            self.wfile.write(b": keepalive\n\n")
+                            self.wfile.flush()
+                except Exception:
+                    pass
+                finally:
+                    with SUBSCRIBERS_LOCK:
+                        if q in SUBSCRIBERS:
+                            SUBSCRIBERS.remove(q)
+                return
 
             if path == "/api/profile":
                 if not user:
@@ -1209,6 +1264,7 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
                     (post_id, ptype, user["name"], user["id"], author_meta, title, text, int(time.time())),
                 )
                 conn.execute("INSERT INTO post_likes (post_id, user_id) VALUES (?, ?) ON CONFLICT (post_id, user_id) DO NOTHING", (post_id, user["id"]))
+                broadcast_event("community", {"title": title, "author": user["name"], "tab": "community"})
                 return self.send_json(201, {"id": post_id})
 
             if path.startswith("/api/community/") and path.endswith("/like"):
@@ -1240,6 +1296,7 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
                 comments = json.loads(row["comments_json"])
                 comments.append({"author": f"{user['name']} ({user['branch']})", "text": text})
                 conn.execute("UPDATE community_posts SET comments_json = ? WHERE id = ?", (json.dumps(comments), post_id))
+                broadcast_event("comment", {"title": f"New comment by {user['name']}", "postId": post_id, "tab": "community"})
                 return self.send_json(200, {"comments": comments})
 
             if path.startswith("/api/community/") and path.endswith("/vote"):
@@ -1302,6 +1359,15 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
                         int(time.time()),
                     ),
                 )
+                broadcast_event(
+                    "notice",
+                    {
+                        "title": str(body.get("title", "")).strip(),
+                        "category": str(body.get("category", "Academic")).strip(),
+                        "priority": str(body.get("priority", "Info")).strip(),
+                        "tab": "notices",
+                    },
+                )
                 return self.send_json(201, {"id": nid})
 
             if path == "/api/admin/reset":
@@ -1349,6 +1415,7 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
                         uid,
                     ),
                 )
+                broadcast_event("profile", {"userId": uid, "title": "Academic profile & grades updated by Admin", "tab": "profile"})
                 return self.send_json(200, {"ok": True})
 
             if path.startswith("/api/notices/"):
@@ -1361,6 +1428,8 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
                 mid = path.split("/")[3]
                 if "approved" in body:
                     conn.execute("UPDATE marketplace SET approved = ? WHERE id = ?", (1 if body["approved"] else 0, mid))
+                    if body["approved"]:
+                        broadcast_event("marketplace", {"title": "New item approved on Marketplace", "tab": "marketplace"})
                 return self.send_json(200, {"ok": True})
 
             if path == "/api/settings":
@@ -1409,6 +1478,7 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
                         uid,
                     ),
                 )
+                broadcast_event("profile", {"userId": uid, "title": "Academic profile & grades updated by Admin", "tab": "profile"})
                 return self.send_json(200, {"ok": True})
 
             if path.startswith("/api/notices/"):
