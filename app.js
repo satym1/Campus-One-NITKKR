@@ -341,9 +341,16 @@ function openAuthModal(mode = "login", prefillEmail = "", infoMsg = "") {
                   <input class="form-control" name="hostel" required placeholder="H-10 (Vishwakarma)" />
                 </div>
                 <div class="form-group">
-                  <label>Password (min 6 chars)</label>
-                  <input class="form-control" type="password" name="password" minlength="6" required placeholder="••••••" />
+                  <label>Strong Password</label>
+                  <input class="form-control" type="password" name="password" id="reg-password" minlength="8" required placeholder="Min 8 chars, A-Z, a-z, 0-9, !@#$" />
                 </div>
+              </div>
+              <div id="pw-rules" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.9rem;font-size:0.74rem;">
+                <span class="badge badge-muted" data-pw-rule="len">8+ chars</span>
+                <span class="badge badge-muted" data-pw-rule="upper">1 Uppercase</span>
+                <span class="badge badge-muted" data-pw-rule="lower">1 Lowercase</span>
+                <span class="badge badge-muted" data-pw-rule="num">1 Number</span>
+                <span class="badge badge-muted" data-pw-rule="spec">1 Special (!@#$)</span>
               </div>
               <button type="submit" class="btn btn-primary" style="width:100%;">Create NIT KKR Account</button>
             </form>
@@ -439,12 +446,32 @@ function openAuthModal(mode = "login", prefillEmail = "", infoMsg = "") {
     }
   });
 
+  document.getElementById("reg-password")?.addEventListener("input", (e) => {
+    const pw = e.target.value;
+    const checks = {
+      len: pw.length >= 8,
+      upper: /[A-Z]/.test(pw),
+      lower: /[a-z]/.test(pw),
+      num: /[0-9]/.test(pw),
+      spec: /[^A-Za-z0-9]/.test(pw)
+    };
+    Object.entries(checks).forEach(([k, ok]) => {
+      const el = document.querySelector(`[data-pw-rule="${k}"]`);
+      if (!el) return;
+      el.className = `badge ${ok ? "badge-success" : "badge-muted"}`;
+    });
+  });
+
   document.getElementById("register-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
     const payload = Object.fromEntries(fd.entries());
     if (!String(payload.email || "").toLowerCase().endsWith("@nitkkr.ac.in")) {
       return showErr("Only @nitkkr.ac.in email addresses are allowed.");
+    }
+    const pw = String(payload.password || "");
+    if (pw.length < 8 || !/[A-Z]/.test(pw) || !/[a-z]/.test(pw) || !/[0-9]/.test(pw) || !/[^A-Za-z0-9]/.test(pw)) {
+      return showErr("Password must be at least 8 characters with 1 uppercase, 1 lowercase, 1 number, and 1 special character.");
     }
     try {
       const res = await api("/api/auth/register", {

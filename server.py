@@ -150,6 +150,20 @@ def is_nitkkr_email(email: str) -> bool:
     return bool(local) and domain == "nitkkr.ac.in"
 
 
+def validate_strong_password(password: str) -> str | None:
+    if len(password) < 8:
+        return "Password must be at least 8 characters long."
+    if not re.search(r"[A-Z]", password):
+        return "Password must contain at least 1 uppercase letter."
+    if not re.search(r"[a-z]", password):
+        return "Password must contain at least 1 lowercase letter."
+    if not re.search(r"[0-9]", password):
+        return "Password must contain at least 1 number."
+    if not re.search(r"[^A-Za-z0-9]", password):
+        return "Password must contain at least 1 special character."
+    return None
+
+
 def init_db():
     with get_conn() as conn:
         conn.executescript(
@@ -1055,8 +1069,9 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
                     return self.send_json(400, {"error": "All fields are required."})
                 if not is_nitkkr_email(email):
                     return self.send_json(400, {"error": "Only @nitkkr.ac.in email addresses are allowed."})
-                if len(password) < 6:
-                    return self.send_json(400, {"error": "Password must be at least 6 characters."})
+                pw_err = validate_strong_password(password)
+                if pw_err:
+                    return self.send_json(400, {"error": pw_err})
 
                 existing = conn.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
                 if existing:
