@@ -857,7 +857,7 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
                 if not user:
                     return self.send_json(401, {"error": "Sign in with your @nitkkr.ac.in account to view notices."})
                 rows = conn.execute(
-                    "SELECT id, title, category, priority, pinned, issuer, ref_no AS refNo, date, summary, body, attachment_name AS attachmentName, attachment_data AS attachmentData FROM notices ORDER BY pinned DESC, created_at DESC"
+                    'SELECT id, title, category, priority, pinned, issuer, ref_no AS "refNo", date, summary, body, attachment_name AS "attachmentName", attachment_data AS "attachmentData" FROM notices ORDER BY pinned DESC, created_at DESC'
                 ).fetchall()
                 items = [{**dict(r), "pinned": bool(r["pinned"])} for r in rows]
                 return self.send_json(200, {"notices": items})
@@ -866,7 +866,7 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
                 if not user:
                     return self.send_json(401, {"error": "Sign in with your @nitkkr.ac.in account to view marketplace."})
                 rows = conn.execute(
-                    "SELECT id, title, category, price, condition, seller, hostel, contact, emoji, status, approved, posted_at AS postedAt, description, image_data AS imageData FROM marketplace WHERE approved = 1 ORDER BY created_at DESC"
+                    'SELECT id, title, category, price, condition, seller, hostel, contact, emoji, status, approved, posted_at AS "postedAt", description, image_data AS "imageData" FROM marketplace WHERE approved = 1 ORDER BY created_at DESC'
                 ).fetchall()
                 items = [{**dict(r), "approved": bool(r["approved"])} for r in rows]
                 return self.send_json(200, {"items": items})
@@ -875,7 +875,7 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
                 if not user:
                     return self.send_json(401, {"error": "Sign in with your @nitkkr.ac.in account to view community."})
                 rows = conn.execute(
-                    "SELECT id, type, author, author_meta AS authorMeta, time, title, body, likes, poll_json, comments_json FROM community_posts ORDER BY created_at DESC"
+                    'SELECT id, type, author, author_meta AS "authorMeta", time, title, body, likes, poll_json, comments_json FROM community_posts ORDER BY created_at DESC'
                 ).fetchall()
                 liked_ids = set()
                 voted_map = {}
@@ -916,13 +916,13 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
                 notices = [
                     {**dict(r), "pinned": bool(r["pinned"])}
                     for r in conn.execute(
-                        "SELECT id, title, category, priority, pinned, issuer, ref_no AS refNo, date, summary, body, attachment_name AS attachmentName, attachment_data AS attachmentData FROM notices ORDER BY pinned DESC, created_at DESC"
+                        'SELECT id, title, category, priority, pinned, issuer, ref_no AS "refNo", date, summary, body, attachment_name AS "attachmentName", attachment_data AS "attachmentData" FROM notices ORDER BY pinned DESC, created_at DESC'
                     ).fetchall()
                 ]
                 marketplace = [
                     {**dict(r), "approved": bool(r["approved"])}
                     for r in conn.execute(
-                        "SELECT id, title, category, price, condition, seller, hostel, contact, emoji, status, approved, posted_at AS postedAt, description, image_data AS imageData FROM marketplace ORDER BY created_at DESC"
+                        'SELECT id, title, category, price, condition, seller, hostel, contact, emoji, status, approved, posted_at AS "postedAt", description, image_data AS "imageData" FROM marketplace ORDER BY created_at DESC'
                     ).fetchall()
                 ]
                 community = [
@@ -936,7 +936,7 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
                         "commentsCount": len(json.loads(r["comments_json"])),
                     }
                     for r in conn.execute(
-                        "SELECT id, type, author, author_meta AS authorMeta, title, likes, comments_json FROM community_posts ORDER BY created_at DESC"
+                        'SELECT id, type, author, author_meta AS "authorMeta", title, likes, comments_json FROM community_posts ORDER BY created_at DESC'
                     ).fetchall()
                 ]
                 setting_row = conn.execute("SELECT value FROM settings WHERE key = 'autoApproveMarketplace'").fetchone()
