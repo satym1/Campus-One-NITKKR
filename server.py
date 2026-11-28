@@ -294,7 +294,7 @@ def seed_demo_content(conn: sqlite3.Connection):
     conn.execute("DELETE FROM community_posts")
     conn.execute("DELETE FROM post_likes")
     conn.execute("DELETE FROM poll_votes")
-    conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('autoApproveMarketplace', 'false')")
+    conn.execute("INSERT INTO settings (key, value) VALUES ('autoApproveMarketplace', 'false') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value")
 
     notices = [
         (
@@ -1208,7 +1208,7 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
                     """,
                     (post_id, ptype, user["name"], user["id"], author_meta, title, text, int(time.time())),
                 )
-                conn.execute("INSERT OR IGNORE INTO post_likes (post_id, user_id) VALUES (?, ?)", (post_id, user["id"]))
+                conn.execute("INSERT INTO post_likes (post_id, user_id) VALUES (?, ?) ON CONFLICT (post_id, user_id) DO NOTHING", (post_id, user["id"]))
                 return self.send_json(201, {"id": post_id})
 
             if path.startswith("/api/community/") and path.endswith("/like"):
@@ -1221,7 +1221,7 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
                 liked = conn.execute("SELECT 1 FROM post_likes WHERE post_id = ? AND user_id = ?", (post_id, user["id"])).fetchone()
                 if liked:
                     conn.execute("DELETE FROM post_likes WHERE post_id = ? AND user_id = ?", (post_id, user["id"]))
-                    conn.execute("UPDATE community_posts SET likes = MAX(0, likes - 1) WHERE id = ?", (post_id,))
+                    conn.execute("UPDATE community_posts SET likes = CASE WHEN likes > 0 THEN likes - 1 ELSE 0 END WHERE id = ?", (post_id,))
                 else:
                     conn.execute("INSERT INTO post_likes (post_id, user_id) VALUES (?, ?)", (post_id, user["id"]))
                     conn.execute("UPDATE community_posts SET likes = likes + 1 WHERE id = ?", (post_id,))
@@ -1366,9 +1366,9 @@ class CampusOneHandler(http.server.SimpleHTTPRequestHandler):
             if path == "/api/settings":
                 if "autoApproveMarketplace" in body:
                     val = "true" if body["autoApproveMarketplace"] else "false"
-                    conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('autoApproveMarketplace', ?)", (val,))
+                    conn.execute("INSERT INTO settings (key, value) VALUES ('autoApproveMarketplace', ?) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", (val,))
                 if "googleClientId" in body:
-                    conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('googleClientId', ?)", (str(body["googleClientId"]).strip(),))
+                    conn.execute("INSERT INTO settings (key, value) VALUES ('googleClientId', ?) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", (str(body["googleClientId"]).strip(),))
                 return self.send_json(200, {"ok": True})
 
             return self.send_json(404, {"error": "Not found"})
