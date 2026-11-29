@@ -1170,19 +1170,36 @@ async function renderCollegeInfo() {
   const root = document.getElementById("view-root");
   root.innerHTML = `
     <div class="eng-showcase">
-      <div class="eng-card" style="background-image:url('https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=900&q=80');">
+      <div class="eng-card eng-ai">
+        <svg class="eng-card-graphic" width="76" height="76" viewBox="0 0 64 64" fill="none" stroke="#818cf8" stroke-width="1.6">
+          <circle cx="16" cy="20" r="4"/><circle cx="48" cy="16" r="4"/><circle cx="32" cy="34" r="5"/><circle cx="18" cy="48" r="4"/><circle cx="48" cy="46" r="4"/>
+          <path d="M20 22l8 9M44 19l-8 11M28 37l-7 8M36 37l9 6" stroke-dasharray="2 2"/>
+        </svg>
         <span class="eng-card-tag">Computing &amp; AI</span>
         <div class="eng-card-title">CSE, IT &amp; Machine Learning</div>
       </div>
-      <div class="eng-card" style="background-image:url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80');">
+      <div class="eng-card eng-vlsi">
+        <svg class="eng-card-graphic" width="76" height="76" viewBox="0 0 64 64" fill="none" stroke="#22d3ee" stroke-width="1.6">
+          <rect x="20" y="20" width="24" height="24" rx="4"/>
+          <rect x="27" y="27" width="10" height="10" rx="2"/>
+          <path d="M26 12v8M32 12v8M38 12v8M26 44v8M32 44v8M38 44v8M12 26h8M12 32h8M12 38h8M44 26h8M44 32h8M44 38h8"/>
+        </svg>
         <span class="eng-card-tag">VLSI &amp; Embedded</span>
         <div class="eng-card-title">Electronics &amp; Electrical</div>
       </div>
-      <div class="eng-card" style="background-image:url('https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?auto=format&fit=crop&w=900&q=80');">
+      <div class="eng-card eng-mech">
+        <svg class="eng-card-graphic" width="76" height="76" viewBox="0 0 64 64" fill="none" stroke="#fbbf24" stroke-width="1.6">
+          <circle cx="32" cy="32" r="10"/><circle cx="32" cy="32" r="18" stroke-dasharray="5 4"/>
+          <path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4 4M45 45l4 4M49 15l-4 4M19 45l-4 4"/>
+        </svg>
         <span class="eng-card-tag">Robotics &amp; CAD</span>
         <div class="eng-card-title">Mechanical &amp; Production</div>
       </div>
-      <div class="eng-card" style="background-image:url('https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=900&q=80');">
+      <div class="eng-card eng-civil">
+        <svg class="eng-card-graphic" width="76" height="76" viewBox="0 0 64 64" fill="none" stroke="#fb7185" stroke-width="1.6">
+          <path d="M12 50h40M16 50V26l16-12 16 12v24"/>
+          <path d="M16 34h32M24 50V34M40 50V34M24 34l8-10 8 10" stroke-dasharray="2 2"/>
+        </svg>
         <span class="eng-card-tag">Infrastructure</span>
         <div class="eng-card-title">Civil &amp; Structural Design</div>
       </div>
@@ -1427,19 +1444,36 @@ async function renderAdmin() {
   const root = document.getElementById("view-root");
   root.innerHTML = `
     <div class="eng-showcase">
-      <div class="eng-card" style="background-image:url('https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=900&q=80');">
+      <div class="eng-card eng-ai">
+        <svg class="eng-card-graphic" width="76" height="76" viewBox="0 0 64 64" fill="none" stroke="#818cf8" stroke-width="1.6">
+          <circle cx="16" cy="20" r="4"/><circle cx="48" cy="16" r="4"/><circle cx="32" cy="34" r="5"/><circle cx="18" cy="48" r="4"/><circle cx="48" cy="46" r="4"/>
+          <path d="M20 22l8 9M44 19l-8 11M28 37l-7 8M36 37l9 6" stroke-dasharray="2 2"/>
+        </svg>
         <span class="eng-card-tag">Computing &amp; AI</span>
         <div class="eng-card-title">CSE, IT &amp; Machine Learning</div>
       </div>
-      <div class="eng-card" style="background-image:url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80');">
+      <div class="eng-card eng-vlsi">
+        <svg class="eng-card-graphic" width="76" height="76" viewBox="0 0 64 64" fill="none" stroke="#22d3ee" stroke-width="1.6">
+          <rect x="20" y="20" width="24" height="24" rx="4"/>
+          <rect x="27" y="27" width="10" height="10" rx="2"/>
+          <path d="M26 12v8M32 12v8M38 12v8M26 44v8M32 44v8M38 44v8M12 26h8M12 32h8M12 38h8M44 26h8M44 32h8M44 38h8"/>
+        </svg>
         <span class="eng-card-tag">VLSI &amp; Embedded</span>
         <div class="eng-card-title">Electronics &amp; Electrical</div>
       </div>
-      <div class="eng-card" style="background-image:url('https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?auto=format&fit=crop&w=900&q=80');">
+      <div class="eng-card eng-mech">
+        <svg class="eng-card-graphic" width="76" height="76" viewBox="0 0 64 64" fill="none" stroke="#fbbf24" stroke-width="1.6">
+          <circle cx="32" cy="32" r="10"/><circle cx="32" cy="32" r="18" stroke-dasharray="5 4"/>
+          <path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4 4M45 45l4 4M49 15l-4 4M19 45l-4 4"/>
+        </svg>
         <span class="eng-card-tag">Robotics &amp; CAD</span>
         <div class="eng-card-title">Mechanical &amp; Production</div>
       </div>
-      <div class="eng-card" style="background-image:url('https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=900&q=80');">
+      <div class="eng-card eng-civil">
+        <svg class="eng-card-graphic" width="76" height="76" viewBox="0 0 64 64" fill="none" stroke="#fb7185" stroke-width="1.6">
+          <path d="M12 50h40M16 50V26l16-12 16 12v24"/>
+          <path d="M16 34h32M24 50V34M40 50V34M24 34l8-10 8 10" stroke-dasharray="2 2"/>
+        </svg>
         <span class="eng-card-tag">Infrastructure</span>
         <div class="eng-card-title">Civil &amp; Structural Design</div>
       </div>

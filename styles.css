@@ -322,14 +322,15 @@ h1, h2, h3, .brand-title {
   flex: 1;
 }
 
-/* Hero Glass Banner */
+/* Hero Glass Banner with Engineering Blueprint Graphic */
 .hero-strip {
-  background-color: rgba(15, 17, 26, 0.65);
+  background-color: rgba(14, 16, 26, 0.72);
   background-image:
-    linear-gradient(110deg, rgba(5, 6, 10, 0.9) 0%, rgba(15, 17, 26, 0.72) 55%, rgba(99, 102, 241, 0.28) 100%),
-    url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1600&q=80');
-  background-size: cover;
-  background-position: center;
+    radial-gradient(circle at 88% 35%, rgba(99, 102, 241, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 72% 80%, rgba(6, 182, 212, 0.2) 0%, transparent 40%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
   backdrop-filter: blur(24px) saturate(180%);
   color: #ffffff;
   border-radius: var(--radius-lg);
@@ -346,6 +347,22 @@ h1, h2, h3, .brand-title {
   overflow: hidden;
   min-height: 195px;
   animation: fadeUp 0.45s var(--fluid) both;
+}
+
+.hero-strip::after {
+  content: "";
+  position: absolute;
+  right: 2.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  border: 1px dashed rgba(103, 232, 249, 0.22);
+  box-shadow:
+    0 0 0 28px rgba(99, 102, 241, 0.05),
+    0 0 0 56px rgba(6, 182, 212, 0.03);
+  pointer-events: none;
 }
 
 @keyframes fadeUp {
@@ -649,25 +666,48 @@ h1, h2, h3, .brand-title {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 1.15rem 1.25rem;
-  background-size: cover;
-  background-position: center;
+  padding: 1.25rem 1.35rem;
+  background: var(--glass);
+  backdrop-filter: blur(22px) saturate(180%);
   box-shadow: var(--shadow-sm);
-  transition: transform 0.38s var(--fluid), border-color 0.3s ease;
+  transition: transform 0.38s var(--fluid), border-color 0.3s ease, box-shadow 0.35s var(--fluid);
   animation: cardReveal 0.5s var(--fluid) both;
 }
 
 .eng-card:hover {
   transform: translateY(-4px) scale(1.015);
   border-color: var(--border-bright);
+  box-shadow: var(--shadow-md);
 }
 
 .eng-card::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(5, 6, 10, 0.92) 12%, rgba(5, 6, 10, 0.25) 100%);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
+  pointer-events: none;
 }
+
+.eng-card-graphic {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  opacity: 0.85;
+  pointer-events: none;
+  transition: transform 0.4s var(--fluid);
+}
+
+.eng-card:hover .eng-card-graphic {
+  transform: scale(1.08) rotate(3deg);
+}
+
+.eng-card.eng-ai { background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(15, 17, 26, 0.82)); }
+.eng-card.eng-vlsi { background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(15, 17, 26, 0.82)); }
+.eng-card.eng-mech { background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(15, 17, 26, 0.82)); }
+.eng-card.eng-civil { background: linear-gradient(135deg, rgba(244, 63, 94, 0.16), rgba(15, 17, 26, 0.82)); }
 
 .eng-card > * {
   position: relative;
