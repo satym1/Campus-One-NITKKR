@@ -1814,14 +1814,25 @@ async function renderAdmin() {
                 (m) => `
                   <tr>
                     <td>
-                      <div style="font-weight:600;">${escapeHtml(m.emoji)} ${escapeHtml(m.title)}</div>
-                      <div style="font-size:0.75rem;color:var(--text-subtle);">${escapeHtml(m.category)}</div>
+                      <div style="display:flex;align-items:center;gap:0.75rem;">
+                        ${
+                          m.imageData
+                            ? `<img src="${escapeHtml(m.imageData)}" alt="${escapeHtml(m.title)}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex-shrink:0;" />`
+                            : `<div style="width:52px;height:52px;border-radius:8px;background:rgba(255,255,255,0.05);display:grid;place-items:center;font-size:1.4rem;flex-shrink:0;">${escapeHtml(m.emoji)}</div>`
+                        }
+                        <div>
+                          <div style="font-weight:600;color:#fff;">${escapeHtml(m.title)}</div>
+                          <div style="font-size:0.74rem;color:var(--text-subtle);">${escapeHtml(m.category)} · ${escapeHtml(m.condition)}</div>
+                          <div style="font-size:0.76rem;color:var(--text-muted);margin-top:0.2rem;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(m.description)}</div>
+                        </div>
+                      </div>
                     </td>
                     <td>${escapeHtml(m.seller)}<br><span style="font-size:0.75rem;color:var(--text-subtle);">${escapeHtml(m.hostel)}</span></td>
                     <td><strong>₹${Number(m.price).toLocaleString("en-IN")}</strong></td>
                     <td>${m.approved ? `<span class="badge badge-success">Approved</span>` : `<span class="badge badge-accent">Pending</span>`}</td>
                     <td>
-                      <div style="display:flex;gap:0.35rem;">
+                      <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                        <button class="btn btn-outline btn-sm" data-preview-item="${m.id}">Inspect</button>
                         ${!m.approved ? `<button class="btn btn-success btn-sm" data-approve-item="${m.id}">Approve</button>` : ""}
                         <button class="btn btn-danger btn-sm" data-del-item="${m.id}">Remove</button>
                       </div>
@@ -1852,6 +1863,56 @@ async function renderAdmin() {
         body: JSON.stringify({ autoApproveMarketplace: !autoOn })
       });
       renderAdmin();
+    });
+
+    body.querySelectorAll("[data-preview-item]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = overview.marketplace.find((x) => x.id === btn.dataset.previewItem);
+        if (!item) return;
+        openModal(
+          `Review Listing · ${item.title}`,
+          `
+            ${
+              item.imageData
+                ? `<div style="margin-bottom:1rem;border-radius:10px;overflow:hidden;max-height:260px;background:rgba(255,255,255,0.04);"><img src="${escapeHtml(item.imageData)}" alt="${escapeHtml(item.title)}" style="width:100%;max-height:260px;object-fit:cover;display:block;" /></div>`
+                : `<div style="padding:1.5rem;text-align:center;font-size:2.5rem;background:rgba(255,255,255,0.04);border-radius:10px;margin-bottom:1rem;">${escapeHtml(item.emoji || "📦")}</div>`
+            }
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;flex-wrap:wrap;gap:0.5rem;">
+              <div style="display:flex;gap:0.4rem;">
+                <span class="badge badge-navy">${escapeHtml(item.category)}</span>
+                <span class="badge badge-success">${escapeHtml(item.condition)}</span>
+                ${item.approved ? `<span class="badge badge-success">Approved</span>` : `<span class="badge badge-accent">Pending</span>`}
+              </div>
+              <strong style="font-size:1.25rem;color:#fff;">₹${Number(item.price).toLocaleString("en-IN")}</strong>
+            </div>
+            <p style="font-size:0.9rem;color:var(--text-muted);line-height:1.6;margin-bottom:1rem;">${escapeHtml(item.description)}</p>
+            <div style="background:rgba(255,255,255,0.04);padding:0.85rem;border-radius:10px;border:1px solid var(--border);margin-bottom:1rem;font-size:0.84rem;">
+              <div><strong>Seller:</strong> ${escapeHtml(item.seller)}</div>
+              <div><strong>Hostel:</strong> ${escapeHtml(item.hostel)}</div>
+              <div><strong>Contact:</strong> ${escapeHtml(item.contact)}</div>
+            </div>
+            <div style="display:flex;gap:0.65rem;">
+              ${!item.approved ? `<button class="btn btn-success" id="modal-approve-item" style="flex:1;">Approve Listing</button>` : ""}
+              <button class="btn btn-danger" id="modal-del-item" style="flex:1;">Remove Listing</button>
+            </div>
+          `
+        );
+        document.getElementById("modal-approve-item")?.addEventListener("click", async () => {
+          await api(`/api/marketplace/${item.id}`, {
+            method: "PATCH",
+            body: JSON.stringify({ approved: true })
+          });
+          closeModal();
+          showToast("Marketplace item approved!");
+          renderAdmin();
+        });
+        document.getElementById("modal-del-item")?.addEventListener("click", async () => {
+          await api(`/api/marketplace/${item.id}`, { method: "DELETE" });
+          closeModal();
+          showToast("Listing removed.");
+          renderAdmin();
+        });
+      });
     });
 
     body.querySelectorAll("[data-approve-item]").forEach((btn) => {
