@@ -1161,7 +1161,8 @@ async function renderCollegeInfo() {
   setHero(
     "Institute of National Importance",
     "NIT Kurukshetra — College Info",
-    "Key academic departments, hostel bhawans, campus facilities, and 24x7 emergency & administrative contacts."
+    "Key academic departments, hostel bhawans, campus facilities, and 24x7 emergency & administrative contacts.",
+    `<a class="btn btn-accent" href="https://nitkkr.ac.in/" target="_blank" rel="noopener noreferrer">Official NIT KKR Site ↗</a>`
   );
 
   const info = cache.collegeInfo || (await api("/api/college-info"));
@@ -1170,39 +1171,39 @@ async function renderCollegeInfo() {
   const root = document.getElementById("view-root");
   root.innerHTML = `
     <div class="eng-showcase">
-      <div class="eng-card eng-ai">
+      <a class="eng-card eng-ai" href="https://nitkkr.ac.in/computer-engineering/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;">
         <svg class="eng-card-graphic" width="76" height="76" viewBox="0 0 64 64" fill="none" stroke="#818cf8" stroke-width="1.6">
           <circle cx="16" cy="20" r="4"/><circle cx="48" cy="16" r="4"/><circle cx="32" cy="34" r="5"/><circle cx="18" cy="48" r="4"/><circle cx="48" cy="46" r="4"/>
           <path d="M20 22l8 9M44 19l-8 11M28 37l-7 8M36 37l9 6" stroke-dasharray="2 2"/>
         </svg>
-        <span class="eng-card-tag">Computing &amp; AI</span>
+        <span class="eng-card-tag">Computing &amp; AI ↗</span>
         <div class="eng-card-title">CSE, IT &amp; Machine Learning</div>
-      </div>
-      <div class="eng-card eng-vlsi">
+      </a>
+      <a class="eng-card eng-vlsi" href="https://nitkkr.ac.in/electronics-communication-engineering/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;">
         <svg class="eng-card-graphic" width="76" height="76" viewBox="0 0 64 64" fill="none" stroke="#22d3ee" stroke-width="1.6">
           <rect x="20" y="20" width="24" height="24" rx="4"/>
           <rect x="27" y="27" width="10" height="10" rx="2"/>
           <path d="M26 12v8M32 12v8M38 12v8M26 44v8M32 44v8M38 44v8M12 26h8M12 32h8M12 38h8M44 26h8M44 32h8M44 38h8"/>
         </svg>
-        <span class="eng-card-tag">VLSI &amp; Embedded</span>
+        <span class="eng-card-tag">VLSI &amp; Embedded ↗</span>
         <div class="eng-card-title">Electronics &amp; Electrical</div>
-      </div>
-      <div class="eng-card eng-mech">
+      </a>
+      <a class="eng-card eng-mech" href="https://nitkkr.ac.in/mechanical-engineering/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;">
         <svg class="eng-card-graphic" width="76" height="76" viewBox="0 0 64 64" fill="none" stroke="#fbbf24" stroke-width="1.6">
           <circle cx="32" cy="32" r="10"/><circle cx="32" cy="32" r="18" stroke-dasharray="5 4"/>
           <path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4 4M45 45l4 4M49 15l-4 4M19 45l-4 4"/>
         </svg>
-        <span class="eng-card-tag">Robotics &amp; CAD</span>
+        <span class="eng-card-tag">Robotics &amp; CAD ↗</span>
         <div class="eng-card-title">Mechanical &amp; Production</div>
-      </div>
-      <div class="eng-card eng-civil">
+      </a>
+      <a class="eng-card eng-civil" href="https://nitkkr.ac.in/civil-engineering/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;">
         <svg class="eng-card-graphic" width="76" height="76" viewBox="0 0 64 64" fill="none" stroke="#fb7185" stroke-width="1.6">
           <path d="M12 50h40M16 50V26l16-12 16 12v24"/>
           <path d="M16 34h32M24 50V34M40 50V34M24 34l8-10 8 10" stroke-dasharray="2 2"/>
         </svg>
-        <span class="eng-card-tag">Infrastructure</span>
+        <span class="eng-card-tag">Infrastructure ↗</span>
         <div class="eng-card-title">Civil &amp; Structural Design</div>
-      </div>
+      </a>
     </div>
 
     <div class="stats-row">
@@ -1220,46 +1221,64 @@ async function renderCollegeInfo() {
 
     <div class="grid-2">
       <section class="card">
-        <h3 style="font-size:1.05rem;color:var(--navy);margin-bottom:0.25rem;">Academic Departments</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:1.05rem;color:var(--navy);margin-bottom:0.25rem;">Academic Departments</h3>
+          <a href="https://nitkkr.ac.in/departments/" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;color:var(--info);text-decoration:none;">All Depts ↗</a>
+        </div>
         <p style="font-size:0.82rem;color:var(--text-subtle);">Major engineering &amp; technology departments on campus</p>
         <ul class="info-list">
           ${info.departments
             .map(
-              (d) => `<li><strong>${escapeHtml(d.name)}</strong><span class="badge badge-muted">${escapeHtml(d.block)}</span></li>`
+              (d) => `<li><a href="${escapeHtml(d.url || "https://nitkkr.ac.in/departments/")}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;"><strong>${escapeHtml(d.name)} ↗</strong></a><span class="badge badge-muted">${escapeHtml(d.block)}</span></li>`
             )
             .join("")}
         </ul>
       </section>
 
       <section class="card">
-        <h3 style="font-size:1.05rem;color:var(--navy);margin-bottom:0.25rem;">Important Campus Contacts</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:1.05rem;color:var(--navy);margin-bottom:0.25rem;">Important Campus Contacts</h3>
+          <a href="https://nitkkr.ac.in/contact-us/" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;color:var(--info);text-decoration:none;">Directory ↗</a>
+        </div>
         <p style="font-size:0.82rem;color:var(--text-subtle);">Emergency, medical, and administrative helplines</p>
         <ul class="info-list">
           ${info.contacts
             .map(
-              (c) => `<li><span>${escapeHtml(c.role)}</span><strong style="color:var(--navy);">${escapeHtml(c.value)}</strong></li>`
+              (c) => `<li><a href="${escapeHtml(c.url || "https://nitkkr.ac.in/")}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">${escapeHtml(c.role)} ↗</a><strong style="color:var(--navy);">${escapeHtml(c.value)}</strong></li>`
             )
             .join("")}
         </ul>
       </section>
 
       <section class="card">
-        <h3 style="font-size:1.05rem;color:var(--navy);margin-bottom:0.25rem;">Hostels &amp; Bhawans</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:1.05rem;color:var(--navy);margin-bottom:0.25rem;">Hostels &amp; Bhawans</h3>
+          <a href="https://nitkkr.ac.in/hostels/" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;color:var(--info);text-decoration:none;">Hostel Portal ↗</a>
+        </div>
         <p style="font-size:0.82rem;color:var(--text-subtle);">Residential blocks for UG, PG, and PhD scholars</p>
         <ul class="info-list">
           ${info.hostels
             .map(
-              (h) => `<li style="flex-direction:column;align-items:flex-start;gap:0.2rem;"><strong>${escapeHtml(h.name)}</strong><span style="font-size:0.8rem;color:var(--text-muted);">${escapeHtml(h.detail)}</span></li>`
+              (h) => `<li style="flex-direction:column;align-items:flex-start;gap:0.2rem;"><a href="${escapeHtml(h.url || "https://nitkkr.ac.in/hostels/")}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;"><strong>${escapeHtml(h.name)} ↗</strong></a><span style="font-size:0.8rem;color:var(--text-muted);">${escapeHtml(h.detail)}</span></li>`
             )
             .join("")}
         </ul>
       </section>
 
       <section class="card">
-        <h3 style="font-size:1.05rem;color:var(--navy);margin-bottom:0.25rem;">Campus Facilities &amp; Landmarks</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:1.05rem;color:var(--navy);margin-bottom:0.25rem;">Campus Facilities &amp; Landmarks</h3>
+          <a href="https://nitkkr.ac.in/campus-life/" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;color:var(--info);text-decoration:none;">Campus Life ↗</a>
+        </div>
         <p style="font-size:0.82rem;color:var(--text-subtle);">Thanesar, Kurukshetra · Haryana 136119</p>
         <ul class="info-list">
-          ${info.facilities.map((f) => `<li><span>${escapeHtml(f)}</span><span class="badge badge-success">Open</span></li>`).join("")}
+          ${info.facilities
+            .map((f) => {
+              const name = typeof f === "string" ? f : f.name;
+              const url = typeof f === "string" ? "https://nitkkr.ac.in/" : f.url;
+              return `<li><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;">${escapeHtml(name)} ↗</a><span class="badge badge-success">Open</span></li>`;
+            })
+            .join("")}
         </ul>
       </section>
     </div>
